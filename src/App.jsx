@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import mertsavLogo from './assets/mertsav-logo.png';
 
 // Placeholder Pages
 const Login = () => {
@@ -17,7 +18,7 @@ const Login = () => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">
             <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-96">
-                <h1 className="text-2xl font-bold mb-6 text-center text-blue-500">MAR556 MES</h1>
+                <img src={mertsavLogo} alt="Mertsav Logo" className="h-10 mx-auto mb-6" />
                 {error && <div className="bg-red-500/20 text-red-500 p-3 rounded mb-4 text-sm">{error}</div>}
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
@@ -59,15 +60,16 @@ const DashboardLayout = () => {
             {/* Sidebar */}
             <aside className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
                 <div className="p-6 border-b border-gray-700">
-                    <h2 className="text-xl font-bold text-blue-400">MAR556 MES</h2>
+                    <img src={mertsavLogo} alt="Mertsav Logo" className="h-8" />
                     <p className="text-xs text-gray-500 mt-1">v1.0.0 (React)</p>
                 </div>
                 <nav className="flex-1 p-4 space-y-2">
                     <a href="/" className="block p-3 rounded hover:bg-gray-700 transition">📊 Dashboard</a>
                     <a href="/orders" className="block p-3 rounded hover:bg-gray-700 transition">📋 İş Emirleri</a>
+                    <a href="/kanban" className="block p-3 rounded hover:bg-gray-700 transition">🔄 Kanban</a>
                     <a href="/kits" className="block p-3 rounded hover:bg-gray-700 transition">📦 Kitler</a>
                     <a href="/ncr" className="block p-3 rounded hover:bg-gray-700 transition">⚠️ NCR/HOLD</a>
-                    <a href="/cells" className="block p-3 rounded hover:bg-gray-700 transition">🏭 Hücreler</a>
+                    <a href="/cells" className="block p-3 rounded hover:bg-gray-700 transition">🏭 İş İstasyonları</a>
                     <a href="/training" className="block p-3 rounded hover:bg-gray-700 transition">📚 Eğitimler</a>
                     <a href="/sqdc" className="block p-3 rounded hover:bg-gray-700 transition">📊 SQDC</a>
                 </nav>
@@ -86,10 +88,6 @@ const DashboardLayout = () => {
     );
 };
 
-const Dashboard = () => {
-    return <div className="p-8"><h1 className="text-3xl font-bold mb-4">Dashboard</h1><p>Hoşgeldiniz.</p></div>
-};
-
 // Main App Component
 import { useState } from 'react';
 import OrderList from './views/Orders/OrderList';
@@ -97,8 +95,13 @@ import OrderDetail from './views/Orders/OrderDetail';
 import CellList from './views/Cells/CellList';
 import KitList from './views/Kits/KitList';
 import NCRList from './views/NCR/NCRList';
+import NCRDetail from './views/NCR/NCRDetail';
 import TrainingList from './views/Training/TrainingList';
 import SQDCBoard from './views/SQDC/SQDCBoard';
+import Dashboard from './views/Dashboard/Dashboard';
+import KanbanBoard from './views/Kanban/KanbanBoard';
+import OperatorPanel from './views/Operator/OperatorPanel';
+import OperatorLayout from './views/Operator/OperatorLayout';
 
 function App() {
   return (
@@ -110,12 +113,17 @@ function App() {
             <Route element={<DashboardLayout />}>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/orders" element={<OrderList />} />
+                <Route path="/kanban" element={<KanbanBoard />} />
                 <Route path="/orders/:id" element={<OrderDetail />} />
                 <Route path="/cells" element={<CellList />} />
                 <Route path="/kits" element={<KitList />} />
                 <Route path="/ncr" element={<NCRList />} />
+                <Route path="/ncr/:id" element={<NCRDetail />} />
                 <Route path="/training" element={<TrainingList />} />
                 <Route path="/sqdc" element={<SQDCBoard />} />
+            </Route>
+            <Route element={<OperatorLayout />}>
+                <Route path="/operator" element={<OperatorPanel />} />
             </Route>
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
@@ -125,10 +133,13 @@ function App() {
   );
 }
 
-// Wrapper to redirect if already logged in
+// Wrapper to redirect if already logged in, operators go to /operator
 const LoginWrapper = () => {
     const { user } = useAuth();
-    return user ? <Navigate to="/" /> : <Login />;
+    if (!user) return <Login />;
+    // Redirect operators to their dedicated panel
+    if (user.role_code === 'OPERATOR') return <Navigate to="/operator" />;
+    return <Navigate to="/" />;
 };
 
 export default App;
